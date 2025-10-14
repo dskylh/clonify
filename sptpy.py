@@ -6,10 +6,23 @@ from spotipy import SpotifyClientCredentials
 
 load_dotenv()
 
-client_id = os.environ["SPOTIPY_CLIENT_ID"]
-client_secret = os.environ["SPOTIPY_CLIENT_SECRET"]
-redirect_uri = os.environ["SPOTIPY_REDIRECT_URI"]
-spotify = spotipy.Spotify(auth_manager=SpotifyClientCredentials())
+client_id = os.environ.get("SPOTIPY_CLIENT_ID")
+client_secret = os.environ.get("SPOTIPY_CLIENT_SECRET")
+redirect_uri = os.environ.get("SPOTIPY_REDIRECT_URI")
+
+if not all([client_id, client_secret, redirect_uri]):
+    raise ValueError(
+        "Missing Spotify credentials. Please create a .env file with the following:\n"
+        "SPOTIPY_CLIENT_ID=YOUR_CLIENT_ID\n"
+        "SPOTIPY_CLIENT_SECRET=YOUR_CLIENT_SECRET\n"
+        "SPOTIPY_REDIRECT_URI=YOUR_REDIRECT_URI"
+    )
+
+spotify = spotipy.Spotify(
+    auth_manager=SpotifyClientCredentials(
+        client_id=client_id, client_secret=client_secret
+    )
+)
 
 
 def search_music(file_path: str) -> Music:
